@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fuhrpark · C.E. Automobile</title>
+<meta name="theme-color" content="#B45309">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fuhrpark">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Fuhrpark C.E. Automobile","short_name":"Fuhrpark","start_url":".","display":"standalone","background_color":"%23F1ECE3","theme_color":"%23B45309","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23B45309%22/%3E%3Ctext x=%2250%22 y=%2264%22 font-family=%22sans-serif%22 font-size=%2242%22 font-weight=%22800%22 fill=%22white%22 text-anchor=%22middle%22%3ECE%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}'>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #F1ECE3; --surface: #FFFFFF; --surface-2: #FBF8F2;
+    --border: #E5DFD3; --border-strong: #D8D0C1;
+    --text: #211D17; --text-2: #6C6456; --text-3: #9A9184;
+    --accent: #B45309; --accent-ink: #8A3F07; --accent-soft: #FAEEDD;
+    --pos: #157F46; --pos-soft: #E4F2E9; --neg: #B4321F; --neg-soft: #F7E7E3;
+    --tag: #3F4A5A; --tag-soft: #EBEDF1;
+    --shadow: 0 1px 2px rgba(30,24,14,.05), 0 8px 24px rgba(30,24,14,.05);
+    --font: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14110D; --surface: #201C16; --surface-2: #1A1711;
+      --border: #322C22; --border-strong: #423A2C;
+      --text: #F2ECE2; --text-2: #A99F8E; --text-3: #786F60;
+      --accent: #E79A44; --accent-ink: #F0B872; --accent-soft: #362713;
+      --pos: #57C583; --pos-soft: #17311F; --neg: #EC8271; --neg-soft: #3A211A;
+      --tag: #AEB7C6; --tag-soft: #262B33;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--font); font-size: 14px; -webkit-font-smoothing: antialiased;
+    padding: env(safe-area-inset-top, 0px) 0 0;
+  }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+
+  .stage { height: 100%; display: flex; align-items: stretch; justify-content: center; }
+  .device {
+    width: 100%; max-width: 430px; height: 100%;
+    display: flex; flex-direction: column; background: var(--bg);
+    position: relative; overflow: hidden;
+  }
+  @media (min-width: 500px) {
+    .stage { padding: 24px 16px; }
+    .device { height: min(880px, 100%); border: 1px solid var(--border-strong); border-radius: 30px; box-shadow: var(--shadow); }
+  }
+
+  /* ---------- Login ---------- */
+  .login {
+    height: 100%; display: flex; flex-direction: column; justify-content: center;
+    padding: 32px 26px calc(32px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+  }
+  .login .lg-mark {
+    width: 56px; height: 56px; border-radius: 15px; margin-bottom: 20px;
+    background: linear-gradient(150deg, var(--accent), var(--accent-ink));
+    color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 22px;
+  }
+  .login h1 { font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -.5px; }
+  .login .sub { color: var(--text-2); font-size: 13.5px; margin: 4px 0 22px; }
+  .login form { display: flex; flex-direction: column; gap: 13px; }
+  .login .err { color: var(--neg); font-size: 13px; font-weight: 600; min-height: 18px; }
+
+  .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; font-family: inherit; font-size: 16px; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: 12px; padding: 13px 14px; -webkit-appearance: none; appearance: none;
+  }
+  .field input[type="number"] { font-family: var(--mono); }
+  .field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+
+  .btn-primary {
+    width: 100%; background: var(--accent); color: #fff; border: none;
+    border-radius: 13px; padding: 15px; font-family: inherit; font-weight: 800; font-size: 15px;
+    cursor: pointer; letter-spacing: .2px;
+  }
+  .btn-primary:disabled { opacity: .55; cursor: default; }
+  .btn-primary:active:not(:disabled) { transform: scale(.99); }
+
+  /* ---------- App bar ---------- */
+  .appbar {
+    flex: none; padding: 14px 16px 12px; background: var(--surface);
+    border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; z-index: 5;
+  }
+  .brand-mark {
+    width: 34px; height: 34px; flex: none; border-radius: 9px;
+    background: linear-gradient(150deg, var(--accent), var(--accent-ink)); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 15px;
+  }
+  .brand-txt { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-txt b { font-size: 14.5px; font-weight: 800; }
+  .brand-txt span { font-size: 11px; color: var(--text-2); font-weight: 500; }
+  .logout {
+    margin-left: auto; background: none; border: 1px solid var(--border-strong); color: var(--text-2);
+    font-family: inherit; font-weight: 700; font-size: 12px; padding: 7px 11px; border-radius: 9px; cursor: pointer;
+  }
+
+  main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .screen { padding: 16px 16px 22px; }
+  .screen-head { margin: 4px 2px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .screen-head h1 { font-size: 22px; font-weight: 800; margin: 0; letter-spacing: -.4px; }
+  .screen-head p { margin: 3px 0 0; font-size: 13px; color: var(--text-2); }
+  .head-btn {
+    flex: none; background: var(--accent-soft); color: var(--accent-ink); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    font-family: inherit; font-weight: 700; font-size: 12.5px; padding: 8px 11px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+  }
+
+  .state { text-align: center; color: var(--text-2); padding: 40px 20px; font-size: 13.5px; }
+  .empty { text-align: center; padding: 46px 24px; }
+  .empty .ico { width: 54px; height: 54px; margin: 0 auto 14px; color: var(--text-3); }
+  .empty b { display: block; font-size: 15px; margin-bottom: 6px; color: var(--text); }
+  .empty p { color: var(--text-2); font-size: 13px; margin: 0 0 18px; }
+
+  /* ---------- Vehicle list ---------- */
+  .veh {
+    display: grid; grid-template-columns: 60px 1fr auto; gap: 12px; align-items: center;
+    width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 11px; margin-bottom: 10px; cursor: pointer;
+    font-family: inherit; color: inherit; transition: border-color .15s, transform .05s;
+  }
+  .veh:active { transform: scale(.992); }
+  .veh:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .thumb {
+    width: 60px; height: 60px; border-radius: 12px;
+    background: radial-gradient(120% 100% at 80% 0%, color-mix(in srgb, var(--accent) 22%, var(--surface-2)), var(--surface-2));
+    border: 1px solid var(--border); position: relative; overflow: hidden; display: grid; place-items: center;
+  }
+  .thumb svg { width: 40px; height: 40px; opacity: .55; color: var(--accent-ink); }
+  .thumb .num { position: absolute; left: 5px; bottom: 4px; font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--text-2); background: color-mix(in srgb, var(--surface) 70%, transparent); padding: 0 3px; border-radius: 4px; }
+  .veh-main b { font-size: 14.5px; font-weight: 700; display: block; }
+  .veh-sub { font-size: 12px; color: var(--text-2); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .veh-sub .lab { color: var(--text-3); }
+  .veh-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .marge { font-family: var(--mono); font-weight: 600; font-size: 13px; padding: 3px 7px; border-radius: 7px; white-space: nowrap; }
+  .marge.pos { color: var(--pos); background: var(--pos-soft); }
+  .marge.neg { color: var(--neg); background: var(--neg-soft); }
+  .veh-right .mlab { font-size: 10px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+
+  /* ---------- KPI / Overview ---------- */
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; }
+  .kpi .k-lab { font-size: 11.5px; color: var(--text-2); font-weight: 600; }
+  .kpi .k-val { font-family: var(--mono); font-size: 20px; font-weight: 600; margin-top: 5px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+  .kpi.wide { grid-column: 1 / -1; }
+  .kpi .k-val.accent { color: var(--accent-ink); }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px 15px 6px; margin-bottom: 14px; }
+  .panel h3 { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 12.5px; }
+  .bar-row .bl { width: 118px; flex: none; color: var(--text-2); }
+  .bar-track { flex: 1; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-ink)); }
+  .bar-row .bv { font-family: var(--mono); font-size: 12px; min-width: 62px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Detail ---------- */
+  .backbtn { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; color: var(--accent-ink); font-family: inherit; font-weight: 700; font-size: 13.5px; padding: 2px 0 12px; cursor: pointer; }
+  .backbtn svg { width: 16px; height: 16px; }
+  .d-hero { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+  .d-hero .d-top { display: flex; gap: 13px; align-items: center; margin-bottom: 15px; }
+  .d-hero .thumb { width: 66px; height: 66px; }
+  .d-title b { font-size: 17px; font-weight: 800; }
+  .d-title .vin { font-family: var(--mono); font-size: 11px; color: var(--text-2); margin-top: 4px; }
+  .d-nums { display: grid; grid-template-columns: 1fr 1px 1fr 1px 1fr; gap: 4px; text-align: center; align-items: center; }
+  .d-nums .nl { font-size: 10.5px; color: var(--text-2); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+  .d-nums .nv { font-family: var(--mono); font-size: 15.5px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.4px; }
+  .d-nums .nv.accent { color: var(--accent-ink); }
+  .d-nums .nv.pos { color: var(--pos); }
+  .d-nums .nv.neg { color: var(--neg); }
+  .d-sep { width: 1px; height: 34px; background: var(--border); justify-self: center; }
+  .sec-lab { font-size: 12px; font-weight: 700; color: var(--text-2); margin: 4px 2px 9px; text-transform: uppercase; letter-spacing: .5px; }
+  .cost { display: grid; grid-template-columns: 34px 1fr auto; gap: 11px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px; margin-bottom: 8px; }
+  .cost-ico { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--surface-2); }
+  .cost-ico svg { width: 18px; height: 18px; color: var(--text-2); }
+  .cost-mid b { font-size: 13.5px; font-weight: 600; display: block; }
+  .cost-meta { font-size: 11.5px; color: var(--text-2); margin-top: 3px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .src { font-size: 9.5px; font-weight: 700; letter-spacing: .3px; padding: 2px 6px; border-radius: 999px; text-transform: uppercase; }
+  .src.auto { color: var(--tag); background: var(--tag-soft); }
+  .src.man { color: var(--accent-ink); background: var(--accent-soft); }
+  .cost-amt { font-family: var(--mono); font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .addcost { width: 100%; margin-top: 6px; background: var(--accent-soft); color: var(--accent-ink); border: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 13px; padding: 12px; font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+
+  /* ---------- Forms ---------- */
+  form .field { margin-bottom: 14px; }
+  .amt-wrap { position: relative; }
+  .amt-wrap .eur { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-family: var(--mono); font-size: 15px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-note { font-size: 12px; color: var(--text-2); text-align: center; margin-top: 12px; line-height: 1.5; }
+  .form-err { color: var(--neg); font-size: 13px; font-weight: 600; text-align: center; min-height: 18px; margin-top: 6px; }
+
+  /* ---------- Toast ---------- */
+  .toast { position: absolute; left: 16px; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); background: var(--pos); color: #fff; border-radius: 12px; padding: 12px 15px; font-size: 13.5px; font-weight: 700; text-align: center; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .25s, transform .25s; z-index: 20; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.bad { background: var(--neg); }
+
+  /* ---------- Tab bar ---------- */
+  .tabbar { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-top: 1px solid var(--border); padding: 8px 8px calc(env(safe-area-inset-bottom, 0px) + 8px); z-index: 5; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; cursor: pointer; padding: 5px 0; color: var(--text-3); font-family: inherit; font-size: 10.5px; font-weight: 700; }
+  .tab svg { width: 23px; height: 23px; }
+  .tab.active { color: var(--accent-ink); }
+  .tab.plus .pico { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; color: #fff; margin-bottom: 1px; }
+  .tab.plus .pico svg { width: 18px; height: 18px; color: #fff; }
+
+  .boot { height: 100%; display: grid; place-items: center; color: var(--text-2); font-size: 13.5px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="device">
+
+    <!-- BOOT -->
+    <div class="boot" id="boot">Lädt…</div>
+
+    <!-- LOGIN -->
+    <div class="login" id="login" hidden>
+      <div class="lg-mark">CE</div>
+      <h1>Fuhrpark</h1>
+      <div class="sub">C.E. Automobile · interner Zugang</div>
+      <form id="login-form">
+        <div class="field">
+          <label for="l-email">E-Mail</label>
+          <input id="l-email" type="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="l-pass">Passwort</label>
+          <input id="l-pass" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="err" id="login-err"></div>
+        <button type="submit" class="btn-primary" id="login-btn">Anmelden</button>
+      </form>
+    </div>
+
+    <!-- APP -->
+    <div id="app" hidden style="display:flex;flex-direction:column;height:100%">
+      <div class="appbar">
+        <div class="brand-mark">CE</div>
+        <div class="brand-txt"><b>Fuhrpark</b><span>C.E. Automobile</span></div>
+        <button class="logout" id="logout-btn">Abmelden</button>
+      </div>
+
+      <main id="main">
+        <!-- BESTAND -->
+        <section class="screen" id="screen-bestand">
+          <div class="screen-head">
+            <div><h1>Bestand</h1><p id="bestand-sub">—</p></div>
+            <button class="head-btn" id="btn-new-veh">+ Fahrzeug</button>
+          </div>
+          <div id="veh-list"></div>
+        </section>
+
+        <!-- DETAIL -->
+        <section class="screen" id="screen-detail" hidden></section>
+
+        <!-- FAHRZEUG ANLEGEN -->
+        <section class="screen" id="screen-fahrzeug" hidden>
+          <button class="backbtn" id="fz-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg> Zurück</button>
+          <div class="screen-head"><div><h1>Fahrzeug anlegen</h1><p>Neues Auto in den Bestand aufnehmen.</p></div></div>
+          <form id="fz-form">
+            <div class="row2">
+              <div class="field"><label for="fz-nummer">Interne Nr.</label><input id="fz-nummer" inputmode="numeric" placeholder="0096" required></div>
+              <div class="field"><label for="fz-ziel">Verkaufsziel</label><input id="fz-ziel" type="number" step="0.01" min="0" placeholder="0,00"></div>
+            </div>
+            <div class="field"><label for="fz-modell">Marke & Modell</label><input id="fz-modell" placeholder="VW Golf VII 1.6 TDI" required></div>
+            <div class="field"><label for="fz-spec">Details (optional)</label><input id="fz-spec" placeholder="2018 · 96.200 km"></div>
+            <div class="field"><label for="fz-fin">FIN / VIN (optional)</label><input id="fz-fin" placeholder="WVWZZZ..."></div>
+            <div class="field"><label for="fz-kauf">Einkaufspreis</label><div class="amt-wrap"><input id="fz-kauf" type="number" step="0.01" min="0" placeholder="0,00" required><span class="eur">€</span></div></div>
+            <div class="form-err" id="fz-err"></div>
+            <button type="submit" class="btn-primary" id="fz-save">Fahrzeug speichern</button>
+          </form>
+        </section>
+
+        <!-- KOSTEN ERFASSEN -->
+        <section class="screen" id="screen-erfassen" hidden>
+          <div class="screen-head"><div><h1>Kosten erfassen</h1><p>Barzahlung, Kleinteile, Aufbereitung – alles, was nicht über orgaMAX läuft.</p></div></div>
+          <form id="cost-form">
+            <div class="field"><label for="f-veh">Fahrzeug</label><select id="f-veh" required></select></div>
+            <div class="field"><label for="f-cat">Kategorie</label>
+              <select id="f-cat" required>
+                <option>Sprit / Normaltank</option>
+                <option>Reparatur / Werkstatt</option>
+                <option>Teile / Betriebsstoffe</option>
+                <option>Aufbereitung</option>
+                <option>Sonstiges</option>
+              </select>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="f-amt">Betrag</label><div class="amt-wrap"><input id="f-amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00" required><span class="eur">€</span></div></div>
+              <div class="field"><label for="f-date">Datum</label><input id="f-date" type="date" required></div>
+            </div>
+            <div class="field"><label for="f-note">Notiz (optional)</label><input id="f-note" placeholder="z.B. bar bei Teilehändler"></div>
+            <div class="form-err" id="cost-err"></div>
+            <button type="submit" class="btn-primary" id="cost-save">Kosten speichern</button>
+          </form>
+        </section>
+
+        <!-- UEBERSICHT -->
+        <section class="screen" id="screen-uebersicht" hidden>
+          <div class="screen-head"><div><h1>Übersicht</h1><p>Was gerade im Fuhrpark steckt.</p></div></div>
+          <div class="kpi-grid">
+            <div class="kpi wide"><div class="k-lab">Gebundenes Kapital (Einkauf + Kosten)</div><div class="k-val accent" id="kpi-kapital">—</div></div>
+            <div class="kpi"><div class="k-lab">Fahrzeuge im Bestand</div><div class="k-val" id="kpi-anzahl">—</div></div>
+            <div class="kpi"><div class="k-lab">Erwartete Marge</div><div class="k-val" id="kpi-marge">—</div></div>
+          </div>
+          <div class="panel"><h3>Kosten nach Kategorie</h3><div id="cat-bars"></div></div>
+          <div class="panel"><h3>Herkunft der Buchungen</h3><div id="src-bars"></div></div>
+        </section>
+      </main>
+
+      <nav class="tabbar">
+        <button class="tab active" data-tab="bestand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10h16M6 16h4"/><rect x="3" y="6" width="18" height="12" rx="2"/></svg>Bestand</button>
+        <button class="tab plus" data-tab="erfassen"><span class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span>Erfassen</button>
+        <button class="tab" data-tab="uebersicht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 19v-6M12 19V9M16 19v-9M20 19v-4"/></svg>Übersicht</button>
+      </nav>
+
+      <div class="toast" id="toast"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ===== Supabase =====
+  var SUPABASE_URL = 'https://jkktcngxmxloqqyyablr.supabase.co';
+  var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impra3Rjbmd4bXhsb3FxeXlhYmxyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwMTMxOTEsImV4cCI6MjEwNTU4OTE5MX0.ZL08MBTgREhUK5zvfxahvkqk7B90DJaNGw5fdugNIak';
+  var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // ===== Formatting =====
+  var eur = new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR', minimumFractionDigits:0, maximumFractionDigits:0 });
+  var eur2 = new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR', minimumFractionDigits:2, maximumFractionDigits:2 });
+  function fmtDate(iso){ if(!iso) return ''; var p=String(iso).slice(0,10).split('-'); return p[2]+'.'+p[1]+'.'; }
+
+  var carSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13l1.6-4.2A2 2 0 0 1 6.5 7.5h11a2 2 0 0 1 1.9 1.3L21 13M3 13h18M3 13v4h2M21 13v4h-2M6 17h12"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg>';
+  function catIcon(cat){
+    if(/Sprit/i.test(cat)) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h12M8 8h6"/><path d="M15 9l2.2 2.2a2 2 0 0 1 .6 1.4V17a1.6 1.6 0 0 0 3.2 0V9.5L18.5 7"/></svg>';
+    if(/Reparatur|Werkstatt/i.test(cat)) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2l-6 6 2.2 2.2 6-6a4 4 0 0 0 5.2-5.4l-2.3 2.3-2-.4-.4-2z"/></svg>';
+    if(/Teile|Betriebs/i.test(cat)) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>';
+    if(/Aufbereitung/i.test(cat)) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12s2-6 8-6 8 6 8 6M9 13h.01M15 13h.01M6 17c1.5 2 3.5 3 6 3s4.5-1 6-3"/></svg>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg>';
+  }
+  var $ = function(id){ return document.getElementById(id); };
+
+  // ===== State =====
+  var fahrzeuge = [], kosten = [];
+  function costsOf(v){ return kosten.filter(function(c){ return c.fahrzeug_id === v.id; }); }
+  function kostenSum(v){ return costsOf(v).reduce(function(s,c){ return s + Number(c.betrag||0); }, 0); }
+  function marge(v){ return Number(v.verkaufsziel||0) - Number(v.kaufpreis||0) - kostenSum(v); }
+
+  // ===== Data load =====
+  async function loadData(){
+    try {
+      var r1 = await db.from('fahrzeuge').select('*').order('nummer', { ascending:false });
+      if(r1.error) throw r1.error;
+      var r2 = await db.from('kosten').select('*').order('datum', { ascending:false });
+      if(r2.error) throw r2.error;
+      fahrzeuge = r1.data || [];
+      kosten = r2.data || [];
+      renderBestand();
+    } catch(e){
+      $('veh-list').innerHTML = '<div class="state">Daten konnten nicht geladen werden.<br>'+ (e.message||e) +'</div>';
+    }
+  }
+
+  // ===== Render: Bestand =====
+  function renderBestand(){
+    var list = $('veh-list');
+    if(!fahrzeuge.length){
+      list.innerHTML =
+        '<div class="empty"><div class="ico">'+carSVG+'</div>'+
+        '<b>Noch keine Fahrzeuge</b><p>Leg dein erstes Auto an – oder der Beleglauf füllt sie automatisch beim nächsten Einkauf.</p>'+
+        '<button class="btn-primary" style="max-width:240px;margin:0 auto" id="empty-new">Erstes Fahrzeug anlegen</button></div>';
+      $('empty-new').addEventListener('click', openFahrzeugForm);
+      $('bestand-sub').textContent = '0 Fahrzeuge';
+      return;
+    }
+    var bestand = fahrzeuge.filter(function(v){ return v.status !== 'verkauft'; });
+    list.innerHTML = '';
+    fahrzeuge.forEach(function(v){
+      var m = marge(v), pos = m >= 0, sold = v.status === 'verkauft';
+      var btn = document.createElement('button');
+      btn.className = 'veh';
+      btn.style.opacity = sold ? '.6' : '1';
+      btn.innerHTML =
+        '<div class="thumb">'+carSVG+'<span class="num">'+esc(v.nummer)+'</span></div>'+
+        '<div class="veh-main"><b>'+esc(v.marke_modell)+(sold?' · verkauft':'')+'</b>'+
+          '<div class="veh-sub"><span><span class="lab">EK</span> '+eur.format(v.kaufpreis)+'</span>'+
+          '<span><span class="lab">Kosten</span> '+eur.format(kostenSum(v))+'</span></div></div>'+
+        '<div class="veh-right"><span class="mlab">Marge</span>'+
+          '<span class="marge '+(pos?'pos':'neg')+'">'+(pos?'+':'')+eur.format(m)+'</span></div>';
+      btn.addEventListener('click', function(){ openDetail(v.id); });
+      list.appendChild(btn);
+    });
+    var kap = bestand.reduce(function(s,v){ return s + Number(v.kaufpreis||0) + kostenSum(v); }, 0);
+    $('bestand-sub').textContent = bestand.length + ' im Bestand · ' + eur.format(kap) + ' gebunden';
+  }
+
+  // ===== Render: Detail =====
+  function openDetail(id){
+    var v = fahrzeuge.find(function(x){ return x.id===id; });
+    if(!v) return;
+    var m = marge(v), pos = m>=0;
+    var cs = costsOf(v).slice().sort(function(a,b){ return a.datum<b.datum?1:-1; });
+    var rows = cs.length ? cs.map(function(c){
+      return '<div class="cost"><div class="cost-ico">'+catIcon(c.kategorie)+'</div>'+
+        '<div class="cost-mid"><b>'+esc(c.kategorie)+'</b>'+
+        '<div class="cost-meta">'+fmtDate(c.datum)+(c.notiz?' · '+esc(c.notiz):'')+
+        ' <span class="src '+(c.quelle==='auto'?'auto">orgaMAX':'man">Manuell')+'</span></div></div>'+
+        '<div class="cost-amt">'+eur2.format(c.betrag)+'</div></div>';
+    }).join('') : '<div class="state">Noch keine Kosten erfasst.</div>';
+
+    var el = $('screen-detail');
+    el.innerHTML =
+      '<button class="backbtn" id="back-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg> Bestand</button>'+
+      '<div class="d-hero"><div class="d-top"><div class="thumb">'+carSVG+'<span class="num">'+esc(v.nummer)+'</span></div>'+
+        '<div class="d-title"><b>'+esc(v.marke_modell)+'</b><div class="vin">'+(v.spec?esc(v.spec)+'<br>':'')+(v.fin?'FIN '+esc(v.fin):'')+'</div></div></div>'+
+        '<div class="d-nums">'+
+          '<div><div class="nl">Einkauf</div><div class="nv">'+eur.format(v.kaufpreis)+'</div></div><div class="d-sep"></div>'+
+          '<div><div class="nl">Kosten</div><div class="nv accent">'+eur.format(kostenSum(v))+'</div></div><div class="d-sep"></div>'+
+          '<div><div class="nl">Marge*</div><div class="nv '+(pos?'pos':'neg')+'">'+(pos?'+':'')+eur.format(m)+'</div></div>'+
+        '</div></div>'+
+      '<div class="sec-lab">Kostenpositionen</div>'+rows+
+      '<button class="addcost" id="det-add">+ Kosten für dieses Fahrzeug erfassen</button>'+
+      '<p class="form-note" style="margin-top:14px">*Marge = Verkaufsziel '+(v.verkaufsziel?eur.format(v.verkaufsziel):'– noch offen –')+' − Einkauf − Kosten.<br>„orgaMAX" = automatisch aus dem Beleglauf · „Manuell" = selbst erfasst.</p>';
+
+    el.querySelector('#back-btn').addEventListener('click', function(){ switchTab('bestand'); });
+    el.querySelector('#det-add').addEventListener('click', function(){
+      switchTab('erfassen'); $('f-veh').value = v.id;
+    });
+    showScreen('detail');
+  }
+
+  // ===== Render: Übersicht =====
+  function renderUebersicht(){
+    var bestand = fahrzeuge.filter(function(v){ return v.status !== 'verkauft'; });
+    var kap=0, mg=0, cats={}, sa=0, sm=0;
+    bestand.forEach(function(v){
+      kap += Number(v.kaufpreis||0) + kostenSum(v);
+      mg += marge(v);
+      costsOf(v).forEach(function(c){
+        cats[c.kategorie] = (cats[c.kategorie]||0) + Number(c.betrag||0);
+        if(c.quelle==='auto') sa += Number(c.betrag||0); else sm += Number(c.betrag||0);
+      });
+    });
+    $('kpi-kapital').textContent = eur.format(kap);
+    $('kpi-anzahl').textContent = bestand.length;
+    $('kpi-marge').textContent = (mg>=0?'+':'') + eur.format(mg);
+
+    var arr = Object.keys(cats).map(function(k){ return {k:k, v:cats[k]}; }).sort(function(a,b){ return b.v-a.v; });
+    var max = arr.reduce(function(m,x){ return Math.max(m,x.v); }, 1);
+    $('cat-bars').innerHTML = arr.length ? arr.map(function(x){
+      return '<div class="bar-row"><span class="bl">'+esc(x.k)+'</span><span class="bar-track"><span class="bar-fill" style="width:'+Math.round(x.v/max*100)+'%"></span></span><span class="bv">'+eur.format(x.v)+'</span></div>';
+    }).join('') : '<div class="state" style="padding:10px 0">Noch keine Kosten.</div>';
+
+    var tot = sa+sm || 1;
+    $('src-bars').innerHTML =
+      '<div class="bar-row"><span class="bl">Auto (orgaMAX)</span><span class="bar-track"><span class="bar-fill" style="width:'+Math.round(sa/tot*100)+'%"></span></span><span class="bv">'+eur.format(sa)+'</span></div>'+
+      '<div class="bar-row"><span class="bl">Manuell erfasst</span><span class="bar-track"><span class="bar-fill" style="width:'+Math.round(sm/tot*100)+'%;background:var(--tag)"></span></span><span class="bv">'+eur.format(sm)+'</span></div>';
+  }
+
+  // ===== Forms =====
+  function fillVehSelect(){
+    var sel = $('f-veh');
+    var bestand = fahrzeuge.filter(function(v){ return v.status!=='verkauft'; });
+    sel.innerHTML = bestand.map(function(v){ return '<option value="'+v.id+'">'+esc(v.nummer)+' · '+esc(v.marke_modell)+'</option>'; }).join('');
+  }
+  function openFahrzeugForm(){ switchTab(null); showScreen('fahrzeug'); }
+
+  $('btn-new-veh').addEventListener('click', openFahrzeugForm);
+  $('fz-back').addEventListener('click', function(){ switchTab('bestand'); });
+
+  $('fz-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    $('fz-err').textContent = '';
+    var payload = {
+      nummer: $('fz-nummer').value.trim(),
+      marke_modell: $('fz-modell').value.trim(),
+      spec: $('fz-spec').value.trim() || null,
+      fin: $('fz-fin').value.trim() || null,
+      kaufpreis: parseFloat($('fz-kauf').value) || 0,
+      verkaufsziel: $('fz-ziel').value ? parseFloat($('fz-ziel').value) : null
+    };
+    if(!payload.nummer || !payload.marke_modell){ $('fz-err').textContent='Bitte Nummer und Modell angeben.'; return; }
+    var btn = $('fz-save'); btn.disabled = true; btn.textContent = 'Speichert…';
+    var r = await db.from('fahrzeuge').insert(payload).select();
+    btn.disabled = false; btn.textContent = 'Fahrzeug speichern';
+    if(r.error){ $('fz-err').textContent = /duplicate|unique/i.test(r.error.message) ? 'Diese interne Nummer gibt es schon.' : r.error.message; return; }
+    $('fz-form').reset();
+    await loadData();
+    toast('Fahrzeug '+payload.nummer+' angelegt');
+    switchTab('bestand');
+  });
+
+  $('cost-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    $('cost-err').textContent = '';
+    var fid = $('f-veh').value;
+    var amt = parseFloat($('f-amt').value);
+    if(!fid){ $('cost-err').textContent='Bitte ein Fahrzeug wählen (erst eins anlegen).'; return; }
+    if(!(amt>0)){ $('cost-err').textContent='Bitte einen Betrag eingeben.'; return; }
+    var payload = { fahrzeug_id: fid, kategorie: $('f-cat').value, betrag: amt, datum: $('f-date').value, quelle: 'manuell', notiz: $('f-note').value.trim() || null };
+    var btn = $('cost-save'); btn.disabled = true; btn.textContent = 'Speichert…';
+    var r = await db.from('kosten').insert(payload).select();
+    btn.disabled = false; btn.textContent = 'Kosten speichern';
+    if(r.error){ $('cost-err').textContent = r.error.message; return; }
+    $('f-amt').value=''; $('f-note').value=''; setDefaultDate();
+    await loadData();
+    toast(eur2.format(amt)+' gebucht');
+    openDetail(fid);
+  });
+
+  function setDefaultDate(){
+    var d=new Date();
+    $('f-date').value = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+
+  // ===== Toast =====
+  var toastTimer;
+  function toast(msg, bad){
+    var t=$('toast'); t.textContent=msg; t.className='toast show'+(bad?' bad':'');
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+
+  // ===== Navigation =====
+  var screens = ['bestand','detail','erfassen','fahrzeug','uebersicht'];
+  function showScreen(name){
+    screens.forEach(function(s){ $('screen-'+s).hidden = (s!==name); });
+    $('main').scrollTop = 0;
+  }
+  function switchTab(name){
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('active', t.dataset.tab===name); });
+    if(name==='uebersicht') renderUebersicht();
+    if(name==='erfassen') fillVehSelect();
+    if(name==='bestand') renderBestand();
+    if(name) showScreen(name);
+  }
+  document.querySelectorAll('.tab').forEach(function(t){ t.addEventListener('click', function(){ switchTab(t.dataset.tab); }); });
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+
+  // ===== Auth =====
+  function showLogin(){ $('boot').hidden=true; $('app').hidden=true; $('login').hidden=false; }
+  function showApp(){ $('boot').hidden=true; $('login').hidden=true; $('app').hidden=false; setDefaultDate(); switchTab('bestand'); loadData(); }
+
+  $('login-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    $('login-err').textContent='';
+    var btn=$('login-btn'); btn.disabled=true; btn.textContent='Anmelden…';
+    var r = await db.auth.signInWithPassword({ email:$('l-email').value.trim(), password:$('l-pass').value });
+    btn.disabled=false; btn.textContent='Anmelden';
+    if(r.error){ $('login-err').textContent = /Invalid login/i.test(r.error.message) ? 'E-Mail oder Passwort falsch.' : r.error.message; }
+  });
+  $('logout-btn').addEventListener('click', async function(){ await db.auth.signOut(); });
+
+  db.auth.onAuthStateChange(function(event, session){
+    if(session && session.user){ showApp(); } else { showLogin(); }
+  });
+
+  // Initial check
+  db.auth.getSession().then(function(res){
+    if(res.data && res.data.session){ showApp(); } else { showLogin(); }
+  }).catch(function(){ showLogin(); });
+
+})();
+</script>
+</body>
+</html>
