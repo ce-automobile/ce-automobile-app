@@ -152,6 +152,13 @@
   .marge.na { color: var(--text-3); background: var(--surface-2); }
   .veh-right .mlab { font-size: 9.5px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
 
+  /* ---------- Verkauft (eingeklappt) ---------- */
+  .sold-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 18px 0 10px; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--text-2); cursor: pointer; }
+  .sold-toggle .chev { width: 18px; height: 18px; transition: transform .2s; }
+  .sold-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .sold-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sold-list .veh { opacity: .7; }
+
   /* ---------- KPI / Overview ---------- */
   .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
   .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; }
@@ -418,6 +425,8 @@
   }
 
   // ===== Bestand =====
+  var soldOpen = false;
+  try { soldOpen = localStorage.getItem('ce-sold-open') === '1'; } catch(err){}
   function renderBestand(){
     var list = $('veh-list');
     if(!fahrzeuge.length){
@@ -427,14 +436,38 @@
       return;
     }
     var bestand = fahrzeuge.filter(function(v){ return v.status !== 'verkauft'; });
+    var verkauft = fahrzeuge.filter(function(v){ return v.status === 'verkauft'; })
+      .sort(function(a,b){ return String(b.nummer).localeCompare(String(a.nummer)); });
     list.innerHTML = '';
-    fahrzeuge.forEach(function(v){
+    if(!bestand.length){
+      var e = document.createElement('div'); e.className = 'empty';
+      e.innerHTML = '<b>Kein Fahrzeug im Bestand</b><p>Alle Autos sind verkauft.</p>';
+      list.appendChild(e);
+    }
+    bestand.forEach(function(v){ list.appendChild(vehButton(v)); });
+    if(verkauft.length){
+      var tg = document.createElement('button');
+      tg.className = 'sold-toggle'; tg.setAttribute('aria-expanded', soldOpen ? 'true' : 'false');
+      tg.innerHTML = '<span>Verkauft ('+verkauft.length+')</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>';
+      var box = document.createElement('div'); box.className = 'sold-list'; box.hidden = !soldOpen;
+      verkauft.forEach(function(v){ box.appendChild(vehButton(v)); });
+      tg.addEventListener('click', function(){
+        soldOpen = !soldOpen; box.hidden = !soldOpen; tg.setAttribute('aria-expanded', soldOpen ? 'true' : 'false');
+        try { localStorage.setItem('ce-sold-open', soldOpen ? '1' : '0'); } catch(err){}
+      });
+      list.appendChild(tg); list.appendChild(box);
+    }
+    var kap = bestand.reduce(function(s,v){ return s + Number(v.kaufpreis||0) + kostenSum(v); }, 0);
+    $('bestand-sub').textContent = bestand.length + ' im Bestand · ' + eur.format(kap) + ' gebunden';
+  }
+
+  function vehButton(v){
       var sold = v.status === 'verkauft';
       var mv, cls, txt;
       if(hasZiel(v)){ mv = marge(v); cls = mv>=0?'pos':'neg'; txt = (mv>=0?'+':'')+eur.format(mv); }
       else { cls = 'na'; txt = '—'; }
       var btn = document.createElement('button');
-      btn.className = 'veh'; btn.style.opacity = sold ? '.6' : '1';
+      btn.className = 'veh';
       btn.innerHTML =
         '<div class="thumb">'+carSVG+'<span class="num">'+esc(v.nummer)+'</span></div>'+
         '<div class="veh-main"><b>'+esc(v.marke_modell)+(sold?' <span class="sold-badge">verkauft</span>':'')+'</b>'+
@@ -442,10 +475,7 @@
           '<span><span class="lab">Kosten</span> '+eur.format(kostenSum(v))+'</span></div></div>'+
         '<div class="veh-right"><span class="mlab">Marge</span><span class="marge '+cls+'">'+txt+'</span></div>';
       btn.addEventListener('click', function(){ openDetail(v.id); });
-      list.appendChild(btn);
-    });
-    var kap = bestand.reduce(function(s,v){ return s + Number(v.kaufpreis||0) + kostenSum(v); }, 0);
-    $('bestand-sub').textContent = bestand.length + ' im Bestand · ' + eur.format(kap) + ' gebunden';
+      return btn;
   }
 
   // ===== Detail =====
