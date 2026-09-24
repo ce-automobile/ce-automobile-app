@@ -407,8 +407,13 @@
   var fahrzeuge = [], kosten = [], editingId = null, currentDetailId = null;
   function costsOf(v){ return kosten.filter(function(c){ return c.fahrzeug_id === v.id; }); }
   function kostenSum(v){ return costsOf(v).reduce(function(s,c){ return s + Number(c.betrag||0); }, 0); }
-  function hasZiel(v){ return v.verkaufsziel != null && Number(v.verkaufsziel) > 0; }
-  function marge(v){ return Number(v.verkaufsziel||0) - Number(v.kaufpreis||0) - kostenSum(v); }
+  function isSold(v){ return v.status === 'verkauft'; }
+  function zielWert(v){ return isSold(v) ? v.verkaufspreis : v.verkaufsziel; }
+  function hasZiel(v){
+    if(isSold(v)) return v.verkaufspreis != null && Number(v.verkaufspreis) > 0 && Number(v.kaufpreis||0) > 0;
+    return v.verkaufsziel != null && Number(v.verkaufsziel) > 0;
+  }
+  function marge(v){ return Number(zielWert(v)||0) - Number(v.kaufpreis||0) - kostenSum(v); }
 
   // ===== Data =====
   async function loadData(){
@@ -492,7 +497,7 @@
     if(hasZiel(v)){
       var m = marge(v), pos = m>=0;
       calc =
-        '<div class="calc-row head"><div class="lbl">Verkaufsziel</div><div class="val">'+eur.format(v.verkaufsziel)+'</div></div>'+
+        '<div class="calc-row head"><div class="lbl">'+(sold?'Verkaufspreis':'Verkaufsziel')+'</div><div class="val">'+eur.format(zielWert(v))+'</div></div>'+
         '<div class="calc-row op"><div class="lbl">− Einkauf</div><div class="val">'+eur.format(v.kaufpreis)+'</div></div>'+
         '<div class="calc-row op"><div class="lbl">− Kosten <small>'+cs.length+' Position'+(cs.length===1?'':'en')+'</small></div><div class="val">'+eur.format(ks)+'</div></div>'+
         '<div class="calc-sum"><div class="lbl">= Marge</div><div class="val '+(pos?'pos':'neg')+'">'+(pos?'+':'')+eur.format(m)+'</div></div>';
@@ -501,7 +506,8 @@
         '<div class="calc-row head"><div class="lbl">Einkauf</div><div class="val">'+eur.format(v.kaufpreis)+'</div></div>'+
         '<div class="calc-row op"><div class="lbl">+ Kosten <small>'+cs.length+' Position'+(cs.length===1?'':'en')+'</small></div><div class="val">'+eur.format(ks)+'</div></div>'+
         '<div class="calc-sum"><div class="lbl">= Bisher investiert</div><div class="val na">'+eur.format(Number(v.kaufpreis||0)+ks)+'</div></div>'+
-        '<p class="calc-hint">Für die Marge fehlt noch das Verkaufsziel. <button id="calc-setziel">Verkaufsziel eintragen</button></p>';
+        (sold ? '<p class="calc-hint">Für die Marge fehlt noch '+(Number(v.kaufpreis||0)>0?'der Verkaufspreis':'der Einkaufspreis')+'. <button id="calc-setziel">Fahrzeug bearbeiten</button></p>'
+             : '<p class="calc-hint">Für die Marge fehlt noch das Verkaufsziel. <button id="calc-setziel">Verkaufsziel eintragen</button></p>');
     }
 
     var rows = cs.length ? cs.map(function(c){
