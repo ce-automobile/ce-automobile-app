@@ -76,13 +76,13 @@
   .login .err { color: var(--neg); font-size: 13px; font-weight: 600; min-height: 18px; }
 
   .field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; letter-spacing: .2px; }
-  .field input, .field select {
+  .field input, .field select, .field textarea {
     width: 100%; font-family: inherit; font-size: 16px; color: var(--text);
     background: var(--surface); border: 1px solid var(--border-strong);
     border-radius: 12px; padding: 13px 14px; -webkit-appearance: none; appearance: none;
   }
   .field input[type="number"] { font-family: var(--mono); }
-  .field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
 
   .btn-primary {
     width: 100%; background: var(--accent); color: #fff; border: none;
@@ -216,10 +216,35 @@
   .src.auto { color: var(--tag); background: var(--tag-soft); }
   .src.man { color: var(--accent-ink); background: var(--accent-soft); }
   .cost-amt { font-family: var(--mono); font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
-  .cost-del { background: none; border: none; color: var(--text-3); cursor: pointer; padding: 4px; display: grid; place-items: center; }
-  .cost-del svg { width: 16px; height: 16px; }
-  .cost-del:hover { color: var(--neg); }
+  .cost-del, .wa-del { background: none; border: none; color: var(--text-3); cursor: pointer; padding: 4px; display: grid; place-items: center; }
+  .cost-del svg, .wa-del svg { width: 16px; height: 16px; }
+  .cost-del:hover, .wa-del:hover { color: var(--neg); }
   .addcost { width: 100%; margin-top: 6px; background: var(--accent-soft); color: var(--accent-ink); border: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 13px; padding: 12px; font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+
+  /* ---------- Zustand / Wartung / Mängel ---------- */
+  .field textarea { min-height: 84px; resize: vertical; line-height: 1.4; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--tag-soft); padding: 4px; border-radius: 12px; margin: 2px 0 14px; }
+  .seg button { border: none; background: transparent; font-family: inherit; font-weight: 700; font-size: 13px; color: var(--text-2); padding: 9px 4px; border-radius: 9px; cursor: pointer; }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(20,20,18,.08); }
+  .ba-card { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 2px 13px; margin-bottom: 10px; }
+  .ba-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .ba-row:last-child { border-bottom: none; }
+  .ba-k { color: var(--text-2); font-size: 12.5px; flex: 0 0 auto; }
+  .ba-v { text-align: right; font-weight: 600; min-width: 0; }
+  .ba-v small { display: block; font-weight: 500; color: var(--text-2); font-size: 11.5px; margin-top: 2px; }
+  .ba-long { padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .ba-long:last-child { border-bottom: none; }
+  .ba-long div { margin-top: 4px; font-size: 13px; white-space: pre-wrap; }
+  .pill { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .3px; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; background: var(--tag-soft); color: var(--tag); }
+  .pill.ok { background: var(--pos-soft); color: var(--pos); }
+  .pill.warn { background: var(--accent-soft); color: var(--accent-ink); }
+  .pill.bad { background: var(--neg-soft); color: var(--neg); }
+  .row-btns { display: flex; gap: 8px; margin: 0 0 18px; }
+  .mini-btn { flex: 1; background: var(--accent-soft); color: var(--accent-ink); border: none; border-radius: 11px; padding: 11px 12px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .item { display: block; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px; margin-bottom: 8px; font-family: inherit; color: var(--text); cursor: pointer; }
+  .item b { font-size: 13.5px; font-weight: 600; display: block; line-height: 1.35; }
+  .item.done b { text-decoration: line-through; color: var(--text-3); }
+  .item .cost-meta { margin-top: 6px; }
 
   /* ---------- Forms ---------- */
   form .field { margin-bottom: 14px; }
@@ -342,6 +367,99 @@
           </form>
         </section>
 
+        <!-- BESTANDSAUFNAHME (Zustand) -->
+        <section class="screen" id="screen-ba" hidden>
+          <button class="backbtn" id="ba-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg> Zurück</button>
+          <div class="screen-head"><div><h1>Bestandsaufnahme</h1><p id="ba-help">—</p></div></div>
+          <form id="ba-form">
+            <div class="row2">
+              <div class="field"><label for="ba-km">Kilometerstand</label><input id="ba-km" type="number" inputmode="numeric" min="0" step="1"></div>
+              <div class="field"><label for="ba-ez">Erstzulassung</label><input id="ba-ez" type="date"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="ba-vb">Vorbesitzer</label><input id="ba-vb" type="number" inputmode="numeric" min="0" step="1"></div>
+              <div class="field"><label for="ba-sk">Schlüssel</label><input id="ba-sk" type="number" inputmode="numeric" min="0" step="1"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="ba-unfall">Unfallfrei</label><select id="ba-unfall"><option value="unbekannt">Unbekannt</option><option value="ja">Ja</option><option value="nein">Nein</option></select></div>
+              <div class="field"><label for="ba-scheck">Scheckheft</label><select id="ba-scheck"><option value="unbekannt">Unbekannt</option><option value="lueckenlos">Lückenlos</option><option value="teilweise">Teilweise</option><option value="nein">Keins</option></select></div>
+            </div>
+            <div class="sec-lab">Zahnriemen / Steuerkette</div>
+            <div class="field"><label for="ba-trieb">Steuertrieb</label><select id="ba-trieb"><option value="unbekannt">Unbekannt</option><option value="zahnriemen">Zahnriemen</option><option value="kette">Steuerkette</option></select></div>
+            <div id="ba-zr-wrap" hidden>
+              <div class="row2">
+                <div class="field"><label for="ba-zr-gew">Gewechselt?</label><select id="ba-zr-gew"><option value="">Unbekannt</option><option value="ja">Ja</option><option value="nein">Nein</option></select></div>
+                <div class="field"><label for="ba-zr-beleg">Rechnung / Beleg</label><select id="ba-zr-beleg"><option value="">Unbekannt</option><option value="ja">Vorhanden</option><option value="nein">Keiner</option></select></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="ba-zr-km">Gewechselt bei km</label><input id="ba-zr-km" type="number" inputmode="numeric" min="0" step="1"></div>
+                <div class="field"><label for="ba-zr-dat">Datum</label><input id="ba-zr-dat" type="date"></div>
+              </div>
+            </div>
+            <div class="sec-lab">Prüfung</div>
+            <div class="field"><label for="ba-hu">HU (TÜV) gültig bis</label><input id="ba-hu" type="date"></div>
+            <div class="sec-lab">Reifen</div>
+            <div class="row2">
+              <div class="field"><label for="ba-rs-dot">Sommer · DOT</label><input id="ba-rs-dot" inputmode="numeric" maxlength="4" placeholder="2319"></div>
+              <div class="field"><label for="ba-rs-mm">Sommer · Profil</label><div class="amt-wrap"><input id="ba-rs-mm" type="number" inputmode="decimal" step="0.1" min="0" max="12"><span class="eur">mm</span></div></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="ba-rw-dot">Winter · DOT</label><input id="ba-rw-dot" inputmode="numeric" maxlength="4" placeholder="2319"></div>
+              <div class="field"><label for="ba-rw-mm">Winter · Profil</label><div class="amt-wrap"><input id="ba-rw-mm" type="number" inputmode="decimal" step="0.1" min="0" max="12"><span class="eur">mm</span></div></div>
+            </div>
+            <div class="sec-lab">Garantie</div>
+            <div class="field"><label for="ba-g-mo">Dauer (Monate)</label><input id="ba-g-mo" type="number" inputmode="numeric" min="0" step="1" placeholder="12"></div>
+            <div class="field"><label for="ba-g-um">Was deckt sie ab?</label><textarea id="ba-g-um" placeholder="z. B. Motor, Getriebe, Antrieb – bis max. … €"></textarea></div>
+            <div class="field"><label for="ba-ausst">Ausstattung</label><textarea id="ba-ausst"></textarea></div>
+            <div class="field"><label for="ba-note">Notiz</label><textarea id="ba-note"></textarea></div>
+            <div class="form-err" id="ba-err"></div>
+            <button type="submit" class="btn-primary" id="ba-save">Speichern</button>
+          </form>
+        </section>
+
+        <!-- WARTUNG EINTRAGEN -->
+        <section class="screen" id="screen-wartung" hidden>
+          <button class="backbtn" id="wa-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg> Zurück</button>
+          <div class="screen-head"><div><h1>Wartung eintragen</h1><p>Aus Scheckheft, Rechnung oder Werkstattbericht.</p></div></div>
+          <form id="wa-form">
+            <div class="field"><label for="wa-art">Art</label>
+              <select id="wa-art"><option>Ölwechsel</option><option>Inspektion</option><option>Zahnriemenwechsel</option><option>Bremsen</option><option>Reifenwechsel</option><option>Sonstiges</option></select>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="wa-dat">Datum</label><input id="wa-dat" type="date"></div>
+              <div class="field"><label for="wa-km">Kilometerstand</label><input id="wa-km" type="number" inputmode="numeric" min="0" step="1"></div>
+            </div>
+            <div class="field"><label for="wa-beleg">Nachweis</label><select id="wa-beleg"><option value="ja">Rechnung / Scheckheft-Eintrag vorhanden</option><option value="nein">Kein Nachweis</option></select></div>
+            <div class="field"><label for="wa-note">Notiz (optional)</label><input id="wa-note" placeholder="z. B. 5W-30, Ölfilter neu"></div>
+            <div class="form-err" id="wa-err"></div>
+            <button type="submit" class="btn-primary" id="wa-save">Speichern</button>
+          </form>
+        </section>
+
+        <!-- MANGEL EINTRAGEN / BEARBEITEN -->
+        <section class="screen" id="screen-mangel" hidden>
+          <button class="backbtn" id="mg-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg> Zurück</button>
+          <div class="screen-head"><div><h1 id="mg-title">Mangel eintragen</h1><p>Was ist am Fahrzeug nicht in Ordnung?</p></div></div>
+          <form id="mg-form">
+            <div class="field"><label for="mg-text">Beschreibung</label><textarea id="mg-text" placeholder="z. B. Kratzer Stoßstange hinten links, ca. 10 cm" required></textarea></div>
+            <div class="row2">
+              <div class="field"><label for="mg-bereich">Bereich</label>
+                <select id="mg-bereich"><option>Karosserie/Lack</option><option>Innenraum</option><option>Motor/Antrieb</option><option>Fahrwerk/Bremsen</option><option>Elektrik/Elektronik</option><option>Reifen/Felgen</option><option>Sonstiges</option></select>
+              </div>
+              <div class="field"><label for="mg-schwere">Schwere</label><select id="mg-schwere"><option value="gering">Gering</option><option value="mittel">Mittel</option><option value="schwer">Schwer</option></select></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="mg-status">Status</label><select id="mg-status"><option value="offen">Offen</option><option value="in_arbeit">In Arbeit</option><option value="behoben">Behoben</option><option value="bleibt">Bleibt so</option></select></div>
+              <div class="field"><label for="mg-kosten">Kosten (Schätzung)</label><div class="amt-wrap"><input id="mg-kosten" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00"><span class="eur">€</span></div></div>
+            </div>
+            <div class="field"><label for="mg-nennen">Im Inserat / Vertrag nennen?</label><select id="mg-nennen"><option value="ja">Ja – offenlegen</option><option value="nein">Nein</option></select></div>
+            <div class="field"><label for="mg-note">Notiz (optional)</label><input id="mg-note"></div>
+            <div class="form-err" id="mg-err"></div>
+            <button type="submit" class="btn-primary" id="mg-save">Speichern</button>
+            <button type="button" class="btn-ghost" id="mg-delete" hidden>Mangel löschen</button>
+          </form>
+        </section>
+
         <!-- UEBERSICHT -->
         <section class="screen" id="screen-uebersicht" hidden>
           <div class="screen-head"><div><h1>Übersicht</h1><p>Was gerade im Fuhrpark steckt.</p></div></div>
@@ -405,6 +523,7 @@
 
   // ===== State =====
   var fahrzeuge = [], kosten = [], editingId = null, currentDetailId = null;
+  var ba = [], wartungen = [], maengel = [], detailTab = 'kosten';
   function costsOf(v){ return kosten.filter(function(c){ return c.fahrzeug_id === v.id; }); }
   function kostenSum(v){ return costsOf(v).reduce(function(s,c){ return s + Number(c.betrag||0); }, 0); }
   function isSold(v){ return v.status === 'verkauft'; }
@@ -422,7 +541,14 @@
       if(r1.error) throw r1.error;
       var r2 = await db.from('kosten').select('*').order('datum', { ascending:false });
       if(r2.error) throw r2.error;
+      var r3 = await db.from('bestandsaufnahme').select('*');
+      if(r3.error) throw r3.error;
+      var r4 = await db.from('wartungen').select('*');
+      if(r4.error) throw r4.error;
+      var r5 = await db.from('maengel').select('*');
+      if(r5.error) throw r5.error;
       fahrzeuge = r1.data || []; kosten = r2.data || [];
+      ba = r3.data || []; wartungen = r4.data || []; maengel = r5.data || [];
       renderBestand();
     } catch(e){
       $('veh-list').innerHTML = '<div class="state">Daten konnten nicht geladen werden.<br>'+ (e.message||e) +'</div>';
@@ -484,7 +610,8 @@
   }
 
   // ===== Detail =====
-  function openDetail(id){
+  function openDetail(id, tab){
+    detailTab = tab || 'kosten';
     var v = fahrzeuge.find(function(x){ return x.id===id; });
     if(!v) return;
     currentDetailId = id;
@@ -518,6 +645,11 @@
         '<button class="cost-del" data-cid="'+c.id+'" aria-label="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12"/></svg></button></div>';
     }).join('') : '<div class="state">Noch keine Kosten erfasst.</div>';
 
+    var openM = maengelOf(v).filter(isOpenMangel).length;
+    var segHtml = '<div class="seg">'+
+      '<button data-p="kosten" class="'+(detailTab === 'kosten' ? 'on' : '')+'">Kosten</button>'+
+      '<button data-p="ba" class="'+(detailTab === 'ba' ? 'on' : '')+'">Zustand</button>'+
+      '<button data-p="mg" class="'+(detailTab === 'mg' ? 'on' : '')+'">Mängel'+(openM ? ' ('+openM+')' : '')+'</button></div>';
     var el = $('screen-detail');
     el.innerHTML =
       '<div class="detail-top"><button class="backbtn" id="back-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg> Bestand</button>'+
@@ -526,9 +658,11 @@
         '<div><b>'+esc(v.marke_modell)+(sold?' <span class="sold-badge">verkauft</span>':'')+'</b>'+
         '<div class="vin">'+(v.spec?esc(v.spec)+'<br>':'')+(v.fin?'FIN '+esc(v.fin):'')+'</div></div></div>'+
       '<div class="calc">'+calc+'</div>'+
-      '<div class="sec-lab">Kostenpositionen</div>'+rows+
+      segHtml+'<div id="pane-kosten"'+(detailTab === 'kosten' ? '' : ' hidden')+'><div class="sec-lab">Kostenpositionen</div>'+rows+
       '<button class="addcost" id="det-add">+ Kosten für dieses Fahrzeug erfassen</button>'+
-      '<p class="form-note" style="margin-top:14px">„orgaMAX" = automatisch aus dem Beleglauf · „Manuell" = selbst erfasst.</p>';
+      '<p class="form-note" style="margin-top:14px">„orgaMAX" = automatisch aus dem Beleglauf · „Manuell" = selbst erfasst.</p></div>'+
+      '<div id="pane-ba"'+(detailTab === 'ba' ? '' : ' hidden')+'>'+baPane(v)+'</div>'+
+      '<div id="pane-mg"'+(detailTab === 'mg' ? '' : ' hidden')+'>'+mgPane(v)+'</div>';
 
     el.querySelector('#back-btn').addEventListener('click', function(){ switchTab('bestand'); });
     el.querySelector('#edit-btn').addEventListener('click', function(){ openFahrzeugForm(v.id); });
@@ -537,8 +671,327 @@
     el.querySelectorAll('.cost-del').forEach(function(b){
       b.addEventListener('click', function(){ askDeleteCost(b.getAttribute('data-cid')); });
     });
+    el.querySelectorAll('.seg button').forEach(function(b){
+      b.addEventListener('click', function(){
+        detailTab = b.getAttribute('data-p');
+        el.querySelectorAll('.seg button').forEach(function(x){ x.classList.toggle('on', x === b); });
+        ['kosten','ba','mg'].forEach(function(p){ el.querySelector('#pane-'+p).hidden = (p !== detailTab); });
+      });
+    });
+    var be = el.querySelector('#ba-edit'); if(be) be.addEventListener('click', function(){ openBaForm(v.id); });
+    var bc = el.querySelector('#ba-copy'); if(bc) bc.addEventListener('click', function(){ copyText(baText(v)); });
+    el.querySelector('#wa-add').addEventListener('click', function(){ openWartungForm(v.id); });
+    el.querySelectorAll('.wa-del').forEach(function(b){ b.addEventListener('click', function(){ askDeleteWartung(b.getAttribute('data-wid')); }); });
+    el.querySelector('#mg-add').addEventListener('click', function(){ openMangelForm(v.id, null); });
+    el.querySelectorAll('.item[data-mid]').forEach(function(b){ b.addEventListener('click', function(){ openMangelForm(v.id, b.getAttribute('data-mid')); }); });
     showScreen('detail');
   }
+
+  // ===== Zustand / Wartung / Mängel =====
+  var formVid = null, editingMangelId = null;
+  var MG_ORDER = { offen:0, in_arbeit:1, bleibt:2, behoben:3 };
+  var SW_ORDER = { schwer:0, mittel:1, gering:2 };
+  var MG_LABEL = { offen:'Offen', in_arbeit:'In Arbeit', behoben:'Behoben', bleibt:'Bleibt so' };
+  var MG_CLS = { offen:'warn', in_arbeit:'', behoben:'ok', bleibt:'' };
+  var SW_CLS = { gering:'', mittel:'warn', schwer:'bad' };
+
+  function baOf(v){ return ba.find(function(b){ return b.fahrzeug_id === v.id; }) || null; }
+  function wartungenOf(v){
+    return wartungen.filter(function(w){ return w.fahrzeug_id === v.id; }).sort(function(a,b){
+      var da = a.datum || '', dbb = b.datum || '';
+      if(da !== dbb) return da < dbb ? 1 : -1;
+      return (b.kilometerstand||0) - (a.kilometerstand||0);
+    });
+  }
+  function maengelOf(v){
+    return maengel.filter(function(m){ return m.fahrzeug_id === v.id; }).sort(function(a,b){
+      var sa = MG_ORDER[a.status], sb = MG_ORDER[b.status];
+      if(sa !== sb) return sa - sb;
+      return SW_ORDER[a.schwere] - SW_ORDER[b.schwere];
+    });
+  }
+  function isOpenMangel(m){ return m.status === 'offen' || m.status === 'in_arbeit'; }
+
+  function fmtDateFull(iso){ if(!iso) return ''; var p = String(iso).slice(0,10).split('-'); return p[2]+'.'+p[1]+'.'+p[0]; }
+  function fmtMY(iso){ if(!iso) return ''; var p = String(iso).slice(0,10).split('-'); return p[1]+'/'+p[0]; }
+  function fmtKm(n){ return Number(n).toLocaleString('de-DE')+' km'; }
+  function fmtMm(n){ return String(Number(n)).replace('.', ',')+' mm'; }
+  function todayIso(){ var d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+  // DOT "2319" = Kalenderwoche 23 / 2019
+  function dotInfo(dot){
+    if(!dot || !/^\d{4}$/.test(dot)) return null;
+    var wk = parseInt(dot.slice(0,2), 10), yr = 2000 + parseInt(dot.slice(2), 10);
+    if(wk < 1 || wk > 53) return null;
+    var d = new Date(yr, 0, 1 + (wk-1)*7);
+    return { wk: wk, yr: yr, years: (Date.now() - d.getTime()) / (365.25*86400000) };
+  }
+  function huInfo(iso){
+    if(!iso) return null;
+    var days = Math.round((new Date(iso+'T00:00:00').getTime() - Date.now()) / 86400000);
+    if(days < 0) return { cls:'bad', txt:'abgelaufen' };
+    if(days <= 60) return { cls:'warn', txt:'bald fällig' };
+    return { cls:'ok', txt:'gültig' };
+  }
+
+  function pill(cls, txt){ return '<span class="pill'+(cls?' '+cls:'')+'">'+txt+'</span>'; }
+  function baRow(k, val, sub){ return '<div class="ba-row"><span class="ba-k">'+k+'</span><span class="ba-v">'+val+(sub?'<small>'+sub+'</small>':'')+'</span></div>'; }
+  function baLong(k, txt){ return '<div class="ba-long"><span class="ba-k">'+k+'</span><div>'+esc(txt)+'</div></div>'; }
+  function ageStr(y){ return y < 1 ? '&lt; 1 J.' : y.toFixed(1).replace('.', ',')+' J.'; }
+  function tireRow(label, dot, mm){
+    var di = dotInfo(dot), parts = [];
+    var val = dot ? 'DOT '+esc(dot) : '—';
+    if(di){
+      val += ' '+pill(di.years >= 8 ? 'bad' : (di.years >= 6 ? 'warn' : 'ok'), ageStr(di.years));
+      parts.push('KW '+di.wk+'/'+di.yr);
+    }
+    if(mm != null) parts.push(fmtMm(mm)+' Profil');
+    return baRow(label, val, parts.join(' · '));
+  }
+  function zahnriemenRow(b){
+    if(b.steuertrieb === 'kette') return baRow('Steuertrieb', 'Steuerkette', 'kein Zahnriemen');
+    if(b.steuertrieb !== 'zahnriemen') return baRow('Steuertrieb', '—');
+    var parts = [];
+    if(b.zahnriemen_km != null) parts.push('bei '+fmtKm(b.zahnriemen_km));
+    if(b.zahnriemen_datum) parts.push(fmtMY(b.zahnriemen_datum));
+    if(b.zahnriemen_beleg === true) parts.push('Beleg vorhanden'); else if(b.zahnriemen_beleg === false) parts.push('kein Beleg');
+    var val = b.zahnriemen_gewechselt === true ? pill('ok','Gewechselt') : (b.zahnriemen_gewechselt === false ? pill('warn','Nicht gewechselt') : '—');
+    return baRow('Zahnriemen', val, parts.join(' · '));
+  }
+
+  var trashSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12"/></svg>';
+
+  function baPane(v){
+    var b = baOf(v), ws = wartungenOf(v), h = '<div class="sec-lab">Bestandsaufnahme</div>';
+    if(!b){
+      h += '<div class="state" style="padding:22px 16px">Noch nicht erfasst.</div>'+
+           '<button class="addcost" id="ba-edit">+ Bestandsaufnahme erfassen</button>';
+    } else {
+      var hu = huInfo(b.hu_bis), rows = [];
+      rows.push(baRow('Kilometerstand', b.kilometerstand != null ? fmtKm(b.kilometerstand) : '—'));
+      rows.push(baRow('Erstzulassung', b.erstzulassung ? fmtMY(b.erstzulassung) : '—'));
+      rows.push(baRow('Vorbesitzer', b.anzahl_vorbesitzer != null ? b.anzahl_vorbesitzer : '—'));
+      rows.push(baRow('Schlüssel', b.schluessel_anzahl != null ? b.schluessel_anzahl : '—'));
+      rows.push(baRow('Unfallfrei', b.unfallfrei === 'ja' ? pill('ok','Ja') : (b.unfallfrei === 'nein' ? pill('bad','Nein') : '—')));
+      rows.push(baRow('Scheckheft', b.scheckheft === 'lueckenlos' ? pill('ok','Lückenlos') : (b.scheckheft === 'teilweise' ? pill('warn','Teilweise') : (b.scheckheft === 'nein' ? pill('bad','Keins') : '—'))));
+      rows.push(zahnriemenRow(b));
+      rows.push(baRow('HU (TÜV) bis', b.hu_bis ? fmtMY(b.hu_bis)+(hu ? ' '+pill(hu.cls, hu.txt) : '') : '—'));
+      rows.push(tireRow('Sommerreifen', b.reifen_sommer_dot, b.reifen_sommer_profil_mm));
+      rows.push(tireRow('Winterreifen', b.reifen_winter_dot, b.reifen_winter_profil_mm));
+      rows.push(baRow('Garantie', b.garantie_monate != null ? b.garantie_monate+' Monate' : '—', b.garantie_umfang ? esc(b.garantie_umfang) : ''));
+      if(b.ausstattung) rows.push(baLong('Ausstattung', b.ausstattung));
+      if(b.notiz) rows.push(baLong('Notiz', b.notiz));
+      h += '<div class="ba-card">'+rows.join('')+'</div>'+
+           '<div class="row-btns"><button class="mini-btn" id="ba-edit">Bearbeiten</button><button class="mini-btn" id="ba-copy">Als Text kopieren</button></div>';
+    }
+    h += '<div class="sec-lab">Wartung &amp; Scheckheft</div>';
+    h += ws.length ? ws.map(function(w){
+      return '<div class="cost"><div class="cost-ico">'+catIcon('Reparatur')+'</div>'+
+        '<div class="cost-mid"><b>'+esc(w.art)+'</b><div class="cost-meta">'+(w.datum ? fmtDateFull(w.datum) : 'ohne Datum')+(w.notiz ? ' · '+esc(w.notiz) : '')+' '+
+          (w.beleg_vorhanden ? pill('ok','Beleg') : pill('','Kein Beleg'))+'</div></div>'+
+        '<div class="cost-amt" style="font-size:12.5px">'+(w.kilometerstand != null ? fmtKm(w.kilometerstand) : '')+'</div>'+
+        '<button class="wa-del" data-wid="'+w.id+'" aria-label="Löschen">'+trashSVG+'</button></div>';
+    }).join('') : '<div class="state" style="padding:22px 16px">Noch keine Wartung eingetragen.</div>';
+    h += '<button class="addcost" id="wa-add">+ Wartung eintragen</button>';
+    return h;
+  }
+
+  function mgPane(v){
+    var ms = maengelOf(v), open = ms.filter(isOpenMangel);
+    var sum = open.reduce(function(s,m){ return s + Number(m.kosten_schaetzung||0); }, 0);
+    var h = '<div class="sec-lab">Mängelliste'+(open.length ? ' · '+open.length+' offen'+(sum > 0 ? ' · ca. '+eur.format(sum) : '') : '')+'</div>';
+    h += ms.length ? ms.map(function(m){
+      return '<button class="item'+(m.status === 'behoben' ? ' done' : '')+'" data-mid="'+m.id+'">'+
+        '<b>'+esc(m.beschreibung)+'</b>'+
+        '<div class="cost-meta"><span>'+esc(m.bereich)+'</span>'+pill(SW_CLS[m.schwere], esc(m.schwere))+pill(MG_CLS[m.status], MG_LABEL[m.status])+
+        (m.offenlegen ? pill('warn','nennen') : '')+
+        (m.kosten_schaetzung != null ? '<span>ca. '+eur.format(m.kosten_schaetzung)+'</span>' : '')+'</div></button>';
+    }).join('') : '<div class="state" style="padding:22px 16px">Keine Mängel eingetragen.</div>';
+    h += '<button class="addcost" id="mg-add">+ Mangel eintragen</button>'+
+         '<p class="form-note" style="margin-top:14px">„nennen“ = im Inserat bzw. Kaufvertrag aufführen. Antippen zum Bearbeiten.</p>';
+    return h;
+  }
+
+  // Text für Kundenanfragen (mobile.de etc.)
+  function baText(v){
+    var b = baOf(v), ws = wartungenOf(v), ms = maengelOf(v).filter(function(m){ return m.offenlegen && m.status !== 'behoben'; });
+    var L = [v.marke_modell + (v.spec ? ' – '+v.spec : '')];
+    if(b){
+      if(b.kilometerstand != null) L.push('Kilometerstand: '+fmtKm(b.kilometerstand));
+      if(b.erstzulassung) L.push('Erstzulassung: '+fmtMY(b.erstzulassung));
+      if(b.anzahl_vorbesitzer != null) L.push('Vorbesitzer: '+b.anzahl_vorbesitzer);
+      if(b.unfallfrei === 'ja') L.push('Unfallfrei: ja'); else if(b.unfallfrei === 'nein') L.push('Unfallfrei: nein');
+      if(b.scheckheft === 'lueckenlos') L.push('Scheckheft: lückenlos'); else if(b.scheckheft === 'teilweise') L.push('Scheckheft: teilweise'); else if(b.scheckheft === 'nein') L.push('Scheckheft: nicht vorhanden');
+      if(b.steuertrieb === 'kette') L.push('Steuerkette (kein Zahnriemen)');
+      else if(b.steuertrieb === 'zahnriemen'){
+        if(b.zahnriemen_gewechselt === true){
+          var z = 'Zahnriemen gewechselt';
+          if(b.zahnriemen_km != null) z += ' bei '+fmtKm(b.zahnriemen_km);
+          if(b.zahnriemen_datum) z += ' ('+fmtMY(b.zahnriemen_datum)+')';
+          if(b.zahnriemen_beleg === true) z += ', Beleg vorhanden';
+          L.push(z);
+        } else if(b.zahnriemen_gewechselt === false){ L.push('Zahnriemen: noch nicht gewechselt'); }
+      }
+      if(b.hu_bis) L.push('HU/TÜV bis: '+fmtMY(b.hu_bis));
+      [['Sommerreifen', b.reifen_sommer_dot, b.reifen_sommer_profil_mm], ['Winterreifen', b.reifen_winter_dot, b.reifen_winter_profil_mm]].forEach(function(t){
+        if(!t[1] && t[2] == null) return;
+        var s = t[0]+':'; if(t[1]) s += ' DOT '+t[1]; if(t[2] != null) s += (t[1] ? ',' : '')+' '+fmtMm(t[2])+' Profil';
+        L.push(s);
+      });
+      if(b.garantie_monate != null) L.push('Garantie: '+b.garantie_monate+' Monate'+(b.garantie_umfang ? ' ('+b.garantie_umfang+')' : ''));
+    }
+    if(ws.length){
+      L.push(''); L.push('Wartung:');
+      ws.forEach(function(w){ L.push('- '+(w.datum ? fmtDateFull(w.datum) : 'ohne Datum')+(w.kilometerstand != null ? ' ('+fmtKm(w.kilometerstand)+')' : '')+': '+w.art+(w.beleg_vorhanden ? ' – Beleg vorhanden' : '')); });
+    }
+    if(ms.length){
+      L.push(''); L.push('Bekannte Mängel:');
+      ms.forEach(function(m){ L.push('- '+m.beschreibung); });
+    }
+    return L.join('\n');
+  }
+  async function copyText(txt){
+    try { await navigator.clipboard.writeText(txt); toast('Text kopiert'); }
+    catch(err){
+      try {
+        var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); toast('Text kopiert');
+      } catch(e2){ toast('Kopieren nicht möglich', true); }
+    }
+  }
+
+  // ----- Formular-Helfer -----
+  function nI(id){ var x = $(id).value; return x === '' ? null : parseInt(x, 10); }
+  function nF(id){ var x = $(id).value; return x === '' ? null : parseFloat(x); }
+  function tx(id){ return $(id).value.trim() || null; }
+  function tri(id){ var x = $(id).value; return x === 'ja' ? true : (x === 'nein' ? false : null); }
+  function triVal(x){ return x === true ? 'ja' : (x === false ? 'nein' : ''); }
+  function dotOk(x){ return x === null || /^\d{4}$/.test(x); }
+  function vehLabel(vid){ var v = fahrzeuge.find(function(x){ return x.id === vid; }); return v ? v.nummer+' · '+v.marke_modell : ''; }
+
+  // ----- Bestandsaufnahme-Formular -----
+  function toggleZr(){ $('ba-zr-wrap').hidden = $('ba-trieb').value !== 'zahnriemen'; }
+  $('ba-trieb').addEventListener('change', toggleZr);
+  function openBaForm(vid){
+    formVid = vid;
+    var v = fahrzeuge.find(function(x){ return x.id === vid; }), b = (v && baOf(v)) || {};
+    $('ba-help').textContent = vehLabel(vid);
+    $('ba-km').value = b.kilometerstand != null ? b.kilometerstand : '';
+    $('ba-ez').value = b.erstzulassung || '';
+    $('ba-vb').value = b.anzahl_vorbesitzer != null ? b.anzahl_vorbesitzer : '';
+    $('ba-sk').value = b.schluessel_anzahl != null ? b.schluessel_anzahl : '';
+    $('ba-unfall').value = b.unfallfrei || 'unbekannt';
+    $('ba-scheck').value = b.scheckheft || 'unbekannt';
+    $('ba-trieb').value = b.steuertrieb || 'unbekannt';
+    $('ba-zr-gew').value = triVal(b.zahnriemen_gewechselt);
+    $('ba-zr-beleg').value = triVal(b.zahnriemen_beleg);
+    $('ba-zr-km').value = b.zahnriemen_km != null ? b.zahnriemen_km : '';
+    $('ba-zr-dat').value = b.zahnriemen_datum || '';
+    $('ba-hu').value = b.hu_bis || '';
+    $('ba-rs-dot').value = b.reifen_sommer_dot || '';
+    $('ba-rs-mm').value = b.reifen_sommer_profil_mm != null ? b.reifen_sommer_profil_mm : '';
+    $('ba-rw-dot').value = b.reifen_winter_dot || '';
+    $('ba-rw-mm').value = b.reifen_winter_profil_mm != null ? b.reifen_winter_profil_mm : '';
+    $('ba-g-mo').value = b.garantie_monate != null ? b.garantie_monate : '';
+    $('ba-g-um').value = b.garantie_umfang || '';
+    $('ba-ausst').value = b.ausstattung || '';
+    $('ba-note').value = b.notiz || '';
+    $('ba-err').textContent = '';
+    toggleZr();
+    switchTab(null); showScreen('ba');
+  }
+  $('ba-back').addEventListener('click', function(){ openDetail(formVid, 'ba'); });
+  $('ba-form').addEventListener('submit', async function(e){
+    e.preventDefault(); $('ba-err').textContent = '';
+    var zr = $('ba-trieb').value === 'zahnriemen';
+    var payload = {
+      fahrzeug_id: formVid,
+      kilometerstand: nI('ba-km'), erstzulassung: tx('ba-ez'),
+      anzahl_vorbesitzer: nI('ba-vb'), schluessel_anzahl: nI('ba-sk'),
+      unfallfrei: $('ba-unfall').value, scheckheft: $('ba-scheck').value, steuertrieb: $('ba-trieb').value,
+      zahnriemen_gewechselt: zr ? tri('ba-zr-gew') : null, zahnriemen_beleg: zr ? tri('ba-zr-beleg') : null,
+      zahnriemen_km: zr ? nI('ba-zr-km') : null, zahnriemen_datum: zr ? tx('ba-zr-dat') : null,
+      hu_bis: tx('ba-hu'),
+      reifen_sommer_dot: tx('ba-rs-dot'), reifen_sommer_profil_mm: nF('ba-rs-mm'),
+      reifen_winter_dot: tx('ba-rw-dot'), reifen_winter_profil_mm: nF('ba-rw-mm'),
+      garantie_monate: nI('ba-g-mo'), garantie_umfang: tx('ba-g-um'),
+      ausstattung: tx('ba-ausst'), notiz: tx('ba-note')
+    };
+    if(!dotOk(payload.reifen_sommer_dot) || !dotOk(payload.reifen_winter_dot)){ $('ba-err').textContent = 'DOT bitte vierstellig eingeben, z. B. 2319 (KW 23, 2019).'; return; }
+    var btn = $('ba-save'); btn.disabled = true; btn.textContent = 'Speichert…';
+    var r = await db.from('bestandsaufnahme').upsert(payload, { onConflict:'fahrzeug_id' }).select();
+    btn.disabled = false; btn.textContent = 'Speichern';
+    if(r.error){ $('ba-err').textContent = r.error.message; return; }
+    await loadData(); toast('Bestandsaufnahme gespeichert'); openDetail(formVid, 'ba');
+  });
+
+  // ----- Wartung-Formular -----
+  function openWartungForm(vid){
+    formVid = vid;
+    $('wa-art').selectedIndex = 0; $('wa-dat').value = todayIso(); $('wa-km').value = '';
+    $('wa-beleg').value = 'ja'; $('wa-note').value = ''; $('wa-err').textContent = '';
+    switchTab(null); showScreen('wartung');
+  }
+  $('wa-back').addEventListener('click', function(){ openDetail(formVid, 'ba'); });
+  $('wa-form').addEventListener('submit', async function(e){
+    e.preventDefault(); $('wa-err').textContent = '';
+    var payload = { fahrzeug_id: formVid, art: $('wa-art').value, datum: tx('wa-dat'), kilometerstand: nI('wa-km'), beleg_vorhanden: $('wa-beleg').value === 'ja', notiz: tx('wa-note') };
+    var btn = $('wa-save'); btn.disabled = true; btn.textContent = 'Speichert…';
+    var r = await db.from('wartungen').insert(payload).select();
+    btn.disabled = false; btn.textContent = 'Speichern';
+    if(r.error){ $('wa-err').textContent = r.error.message; return; }
+    await loadData(); toast('Wartung eingetragen'); openDetail(formVid, 'ba');
+  });
+  function askDeleteWartung(wid){
+    var w = wartungen.find(function(x){ return x.id === wid; });
+    showConfirm('Wartungseintrag löschen?', w ? (w.art+(w.datum ? ' · '+fmtDateFull(w.datum) : '')+' wird entfernt.') : '', async function(){
+      var r = await db.from('wartungen').delete().eq('id', wid);
+      if(r.error){ toast('Löschen fehlgeschlagen: '+r.error.message, true); return; }
+      var back = currentDetailId; await loadData(); toast('Eintrag gelöscht'); if(back) openDetail(back, 'ba');
+    });
+  }
+
+  // ----- Mängel-Formular -----
+  function openMangelForm(vid, mid){
+    formVid = vid; editingMangelId = mid || null;
+    var m = mid ? maengel.find(function(x){ return x.id === mid; }) : null;
+    $('mg-title').textContent = m ? 'Mangel bearbeiten' : 'Mangel eintragen';
+    $('mg-text').value = m ? m.beschreibung : '';
+    $('mg-bereich').value = m ? m.bereich : 'Karosserie/Lack';
+    $('mg-schwere').value = m ? m.schwere : 'gering';
+    $('mg-status').value = m ? m.status : 'offen';
+    $('mg-kosten').value = m && m.kosten_schaetzung != null ? m.kosten_schaetzung : '';
+    $('mg-nennen').value = m ? (m.offenlegen ? 'ja' : 'nein') : 'ja';
+    $('mg-note').value = m && m.notiz ? m.notiz : '';
+    $('mg-delete').hidden = !m; $('mg-err').textContent = '';
+    switchTab(null); showScreen('mangel');
+  }
+  $('mg-back').addEventListener('click', function(){ openDetail(formVid, 'mg'); });
+  $('mg-form').addEventListener('submit', async function(e){
+    e.preventDefault(); $('mg-err').textContent = '';
+    var text = $('mg-text').value.trim();
+    if(!text){ $('mg-err').textContent = 'Bitte den Mangel beschreiben.'; return; }
+    var old = editingMangelId ? maengel.find(function(x){ return x.id === editingMangelId; }) : null;
+    var status = $('mg-status').value;
+    var payload = {
+      fahrzeug_id: formVid, beschreibung: text, bereich: $('mg-bereich').value, schwere: $('mg-schwere').value, status: status,
+      kosten_schaetzung: nF('mg-kosten'), offenlegen: $('mg-nennen').value === 'ja', notiz: tx('mg-note'),
+      behoben_am: status === 'behoben' ? ((old && old.behoben_am) || todayIso()) : null
+    };
+    var btn = $('mg-save'); btn.disabled = true; btn.textContent = 'Speichert…';
+    var r = editingMangelId ? await db.from('maengel').update(payload).eq('id', editingMangelId).select() : await db.from('maengel').insert(payload).select();
+    btn.disabled = false; btn.textContent = 'Speichern';
+    if(r.error){ $('mg-err').textContent = r.error.message; return; }
+    await loadData(); toast('Mangel gespeichert'); openDetail(formVid, 'mg');
+  });
+  $('mg-delete').addEventListener('click', function(){
+    if(!editingMangelId) return;
+    showConfirm('Mangel löschen?', 'Der Eintrag wird dauerhaft entfernt.', async function(){
+      var r = await db.from('maengel').delete().eq('id', editingMangelId);
+      if(r.error){ toast('Löschen fehlgeschlagen: '+r.error.message, true); return; }
+      editingMangelId = null; await loadData(); toast('Mangel gelöscht'); openDetail(formVid, 'mg');
+    });
+  });
 
   // ===== Übersicht =====
   function renderUebersicht(){
@@ -670,7 +1123,7 @@
   $('confirm-ok').addEventListener('click', function(){ var cb=confirmCb; hideConfirm(); if(cb) cb(); });
 
   // ===== Navigation =====
-  var screens = ['bestand','detail','erfassen','fahrzeug','uebersicht'];
+  var screens = ['bestand','detail','erfassen','fahrzeug','uebersicht','ba','wartung','mangel'];
   function showScreen(name){ screens.forEach(function(s){ $('screen-'+s).hidden = (s!==name); }); $('main').scrollTop = 0; }
   function switchTab(name){
     document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('active', t.dataset.tab===name); });
